@@ -216,6 +216,9 @@
 
   @media (prefers-reduced-motion: reduce){ .cue::after{animation:none} }
 </style>
+<!-- Scratch-off option (2026-12-17): only switched on with ?scratch in the URL, so the default page is unchanged. -->
+<link rel="stylesheet" href="addons/scratch.css">
+<style>#ticketMeta.sc-wait{visibility:hidden} #reveal .sc-btn{margin-top:-6px}</style>
 </head>
 <body>
 
@@ -326,6 +329,7 @@
   <p id="credits">Portraits: public domain, via Wikimedia Commons. <span id="castleCredit"></span></p>
 </section>
 
+<script src="addons/scratch.js"></script>
 <script>
 /* ============================================================
    THE QUEENS (EDIT if you want different words)
@@ -464,6 +468,16 @@ function updateReveal(p){
 }
 
 /* ============================================================
+   SCRATCH-OFF TICKET: option for Mark to try, on with ?scratch
+============================================================ */
+const wantScratch = new URLSearchParams(location.search).has('scratch');
+const scratch = (wantScratch && window.ScratchCard) ? ScratchCard.attach(ticket, {
+  label: 'Scratch me', armed: false, buttonAfter: stage, foil: 'silver',
+  onReveal: () => ticketMeta.classList.remove('sc-wait'),
+}) : null;
+if (scratch) ticketMeta.classList.add('sc-wait');
+
+/* ============================================================
    MAIN LOOP
 ============================================================ */
 const castleSec = document.getElementById('castle');
@@ -482,7 +496,9 @@ function tick(){
   henryPic.style.transform = `scale(${1.12 - .12*ease(phase(hp, 0, .8))})`;
   updateCallouts(henrySec, hp);
   henryFade.style.opacity = ease(phase(hp, .84, 1));
-  updateReveal(prog(revealSec));
+  const rp = prog(revealSec);
+  updateReveal(rp);
+  if (scratch) scratch.arm(rp > .9);   // only once the ticket has settled
   requestAnimationFrame(tick);
 }
 
